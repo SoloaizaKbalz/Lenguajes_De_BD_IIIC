@@ -1,11 +1,33 @@
 <%- include('../partials/head', { titulo }) %>
 <% const v = k => (e && e[k] !== undefined && e[k] !== null) ? e[k] : ''; %>
-<div class="encabezado"><div><h1><%= titulo %></h1><p>La persona (cédula) debe estar registrada previamente.</p></div></div>
+<% const creando = accion === '/empleados/nuevo'; %>
+<div class="encabezado">
+  <div><h1><%= titulo %></h1>
+    <% if (altaCompleta) { %><p>Registre los datos de la persona y del empleado en un solo paso.</p><% } %>
+    <% if (creando && !altaCompleta) { %><p>Ingrese la cédula de una persona ya registrada.</p><% } %>
+  </div>
+  <% if (creando) { %>
+    <% if (altaCompleta) { %>
+      <a class="btn secundario" href="/empleados/nuevo?persona=existente">Usar una cédula existente</a>
+    <% } else { %>
+      <a class="btn secundario" href="/empleados/nuevo">Registrar una persona nueva</a>
+    <% } %>
+  <% } %>
+</div>
 <form class="tarjeta formulario" action="<%= accion %>" method="POST">
+  <% if (altaCompleta) { %><input type="hidden" name="persona" value="nueva"><% } %>
   <div class="campos">
-    <div class="campo"><label>Cédula</label><input name="cedula" required value="<%= v('cedula') %>"></div>
-    <div class="campo"><label>Estado</label><select name="estado" required><% ['Activo','Inactivo'].forEach(s => { %><option <%= v('estado') === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
-    <div class="campo ancho"><label>Sucursal</label><select name="sucursal" required><option value="">Seleccione…</option>
+    <% if (altaCompleta) { %>
+      <%- include('../partials/datos-persona', { v }) %>
+      <div class="campo"><label for="rol">Rol</label><select id="rol" name="rol" required>
+        <option value="">Seleccione…</option>
+        <% roles.forEach(rol => { %><option value="<%= rol.id %>" <%= String(v('rol')) === String(rol.id) ? 'selected' : '' %>><%= rol.nombre %></option><% }) %>
+      </select></div>
+    <% } else { %>
+      <div class="campo"><label for="cedula">Cédula</label><input id="cedula" name="cedula" required value="<%= v('cedula') %>"></div>
+    <% } %>
+    <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado" required><% ['Activo','Inactivo'].forEach(s => { %><option <%= v('estado') === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+    <div class="campo ancho"><label for="sucursal">Sucursal</label><select id="sucursal" name="sucursal" required><option value="">Seleccione…</option>
       <% sucursales.forEach(s => { %><option value="<%= s.IDSUCURSAL %>" <%= String(v('sucursal')) === String(s.IDSUCURSAL) ? 'selected' : '' %>><%= s.NOMBRESUCURSAL %></option><% }) %></select></div>
   </div>
   <div class="acciones-form"><button class="btn" type="submit">Guardar</button><a class="btn secundario" href="/empleados">Cancelar</a></div>

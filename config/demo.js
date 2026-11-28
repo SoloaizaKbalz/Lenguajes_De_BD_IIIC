@@ -7,6 +7,7 @@
 // =====================================================
 
 const { calcularIvaCentimos } = require('./iva');
+const { nombreRol } = require('./roles');
 const bcrypt = require('bcrypt');
 
 const hoy = new Date();
@@ -113,6 +114,29 @@ function llamarSP(nombre, args = []) {
   const conCursor = salidas.some(a => a.type && String(a.type).length && a === args[args.length - 1] && n.startsWith('SP_') && cursores[n]);
   if (cursores[n]) { const entradas = args.filter(a => !(a && a.dir)); return [cursores[n](entradas[0])]; }
   const ent = args.filter(a => !(a && a.dir));
+  if (n === 'SP_REGISTRAR_EMPLEADO_COMPLETO') {
+    const [cedula, nombre, apellido1, apellido2, , correo] = ent;
+    const [rol, estado, idSucursal] = ent.slice(10);
+    const duplicado = [...empleados, ...clientes].some(persona =>
+      Number(String(persona.CEDULA).replace(/-/g, '')) === cedula || persona.CORREO === correo);
+    if (duplicado) throw new Error('ORA-20406: La cédula o el correo ya están registrados.');
+
+    const sucursal = cursores.SP_CONSULTAR_SUCURSAL().find(s => s.IDSUCURSAL === idSucursal);
+    if (!sucursal) throw new Error('ORA-02291: La sucursal no existe.');
+
+    const id = Math.max(...empleados.map(e => e.IDEMPLEADO)) + 1;
+    empleados.push({
+      IDEMPLEADO: id,
+      CEDULA: cedula,
+      CORREO: correo,
+      NOMBRECOMPLETO: [nombre, apellido1, apellido2].filter(Boolean).join(' '),
+      NOMBREROL: nombreRol(rol),
+      NOMBRESUCURSAL: sucursal.NOMBRESUCURSAL,
+      ESTADOEMPLEADO: estado,
+      ID_SUCURSAL: idSucursal
+    });
+    return [id];
+  }
   // El demo guarda las ventas en memoria para poder probar el punto de venta
   if (n === 'SP_REGISTRAR_VENTA') {
     const id = Math.max(...ventas.map(v => v.IDVENTA)) + 1;

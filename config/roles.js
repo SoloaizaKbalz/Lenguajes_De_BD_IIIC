@@ -36,7 +36,7 @@ const puedeActualizarOrdenServicio = usuario => reparaciones.includes(Number(usu
 const puedeRegistrarVenta = usuario => comercial.includes(Number(usuario?.idRol));
 
 module.exports = {
-  accesos, administracion, comercial, reparaciones, CLIENTE,
+  accesos, administracion, comercial, personal, reparaciones, CLIENTE,
   nombreRol, puedeVer, puedeEditarProductos, puedeEditarGarantias,
   puedeCrearOrdenServicio, puedeActualizarOrdenServicio, puedeRegistrarVenta
 };

@@ -51,6 +51,7 @@ Inicio de sesión · Panel · Productos (lista y formulario) · Registrar venta 
 
 ## 5. Notas importantes
 - El complemento [extremetech_login_y_reversion.sql](database/extremetech_login_y_reversion.sql) se ejecuta como `EXTREMETECH_PROD` después de crear las tablas base y el usuario Oracle `USR_FINAL`. Agrega el procedimiento de login y el de reversión, con sus permisos de ejecución. Las cuentas de la aplicación se crean por separado con contraseñas propias.
+- Para habilitar el alta completa desde **Empleados → Nuevo empleado**, ejecute [extremetech_registro_empleados.sql](database/extremetech_registro_empleados.sql) como `EXTREMETECH_PROD`. El procedimiento registra la dirección, la persona con su rol y el empleado en una sola transacción.
 - Oracle confirma cada línea de venta al insertarla. Si una línea falla, la app llama a `SP_REVERTIR_VENTA_INCOMPLETA` para borrar los detalles confirmados, reponer el stock mediante el trigger y borrar la cabecera.
 - Los nombres de estados (Pendiente, En reparacion, Finalizado, Vigente, Aceptada…) deben coincidir con los `CHECK` de sus tablas; si su BD usa otros, cámbielos en `services/*.service.js` y en las vistas.
 - Nunca suba `.env` ni el wallet a GitHub (ya están en `.gitignore`).
